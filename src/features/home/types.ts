@@ -76,3 +76,22 @@ export type HomePageData = {
   /** 首页 Hero 区域数据（可选，不传则不渲染 HeroBanner） */
   hero?: HeroBannerData
 }
+
+/** ============================================================
+ *  追剧分组 —— 服务端返回的横向滚动分组数据
+ *  每组包含名称、slug、当前页数据及分页信息
+ *  ============================================================ */
+export type FollowSection = {
+  /** 分组名称，如"猜你在追"、"热播推荐" */
+  name: string
+  /** 分组 slug，用于"查看全部"链接 */
+  slug: string
+  /** 当前页的视频卡片数据 */
+  items: VideoCardItem[]
+  /** 当前页码（1-based） */
+  page: number
+  /** 总页数 */
+  totalPages: number
+  /** 是否还有下一页 */
+  hasMore: boolean
+}

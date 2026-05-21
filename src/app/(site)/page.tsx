@@ -1,10 +1,11 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { Play, VolumeX } from "lucide-react"
+import { VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
-import { VideoRow } from "@/components/common/video-row"
-import type { VideoCardItem } from "@/features/home/types"
+import { FollowSectionList } from "@/components/common/follow-section-list"
+import { PlayButton } from "@/components/common/play-button"
+import { mockFollowSections } from "@/mocks/home"
 
 type BadgeTone = "blue" | "gold" | "dark" | "purple" | "sky" | "glass"
 
@@ -30,17 +31,6 @@ type HeroThumb = {
   imageFit?: "cover" | "contain"
   /** 是否降低图片透明度，复刻第三张缩略图的灰暗背景效果。 */
   imageDimmed?: boolean
-}
-
-type FollowCard = {
-  /** 视频标题。 */
-  title: string
-  /** 标题下方的辅助说明。 */
-  subtitle: string
-  /** 封面右下角的类型 / 更新状态文案。 */
-  meta: string
-  /** 左上角多标签。 */
-  badges: OverlayBadge[]
 }
 
 const heroThumbs: HeroThumb[] = [
@@ -76,96 +66,6 @@ const heroThumbs: HeroThumb[] = [
     imageUrl: "/images/stitch-home/thumb-mecha.png",
     leftBadges: [{ label: "新上线", tone: "blue" }],
     rightBadges: [{ label: "VIP", tone: "gold" }],
-  },
-]
-
-const followCards: FollowCard[] = [
-  {
-    title: "雨霖铃",
-    subtitle: "杨洋演绎陆昭江湖除恶",
-    meta: "剧 · 限免06-08集",
-    badges: [
-      { label: "有更新", tone: "blue" },
-      { label: "限免中", tone: "gold" },
-    ],
-  },
-  {
-    title: "黑夜告白",
-    subtitle: "电视剧热度榜·TOP2",
-    meta: "剧 · 限免18-19集",
-    badges: [
-      { label: "热度榜", tone: "blue" },
-      { label: "限免中", tone: "gold" },
-    ],
-  },
-  {
-    title: "这是我的西游 第二季",
-    subtitle: "预约破100万",
-    meta: "综 · 敬请期待",
-    badges: [
-      { label: "预约破", tone: "blue" },
-      { label: "预告", tone: "sky" },
-    ],
-  },
-  {
-    title: "怦然心动20岁：冬季",
-    subtitle: "浪漫深刻冬日研学之旅",
-    meta: "综 · 更新至05-20期",
-    badges: [{ label: "独播", tone: "blue" }],
-  },
-  {
-    title: "香港探秘地图",
-    subtitle: "黎耀祥龚嘉欣破灵异诡案",
-    meta: "剧 · 更新至3集",
-    badges: [
-      { label: "新上线", tone: "blue" },
-      { label: "独播", tone: "dark" },
-    ],
-  },
-  {
-    title: "月鳞绮纪",
-    subtitle: "电视剧热度榜·TOP3",
-    meta: "剧 · 29集全",
-    badges: [
-      { label: "热度榜", tone: "blue" },
-      { label: "独播", tone: "dark" },
-    ],
-  },
-  {
-    title: "周生如故",
-    subtitle: "任嘉伦白鹿倾情演绎",
-    meta: "剧 · 24集全",
-    badges: [
-      { label: "限免中", tone: "gold" },
-      { label: "独播", tone: "dark" },
-    ],
-  },
-  {
-    title: "乔家儿女",
-    subtitle: "白宇宋祖儿演绎家庭故事",
-    meta: "剧 · 36集全",
-    badges: [
-      { label: "VIP", tone: "gold" },
-      { label: "热播", tone: "blue" },
-    ],
-  },
-  {
-    title: "甄嬛传",
-    subtitle: "孙俪陈建斌经典宫廷大剧",
-    meta: "剧 · 76集全",
-    badges: [
-      { label: "VIP", tone: "gold" },
-      { label: "经典", tone: "purple" },
-    ],
-  },
-  {
-    title: "三体",
-    subtitle: "刘慈欣科幻巨作改编",
-    meta: "剧 · 30集全",
-    badges: [
-      { label: "独播", tone: "dark" },
-      { label: "高分", tone: "sky" },
-    ],
   },
 ]
 
@@ -223,13 +123,7 @@ export default function HomePage() {
 
           <div className="flex items-center gap-4">
             {/* 播放按钮：半透明玻璃态 + 白色描边，复刻生成稿的主行动入口。 */}
-            <Link
-              href="/watch/e1"
-              className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-3 text-lg font-bold text-white shadow-[0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-md transition-all hover:bg-white/20"
-            >
-              <Play className="h-5 w-5 fill-white" />
-              播放
-            </Link>
+            <PlayButton href="/watch/ep1" />
 
             {/* 静音按钮：设计稿位于主视觉右侧，桌面端绝对定位到内容区右边缘。 */}
             <button
@@ -251,43 +145,11 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ========== 猜你在追：横向滚动列表，禁止拖拽，hover 显示箭头，末尾"查看全部" ========== */}
-        <section className="mb-12 mt-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-white">猜你在追</h2>
-            <Link
-              href="/history"
-              className="text-xs text-gray-400 transition-colors hover:text-gray-200"
-            >
-              换一换
-            </Link>
-          </div>
-
-          <VideoRow
-            items={followCards.map(
-              (card): VideoCardItem => ({
-                id: card.title,
-                title: card.title,
-                coverUrl: "/images/stitch-home/follow-poster.png",
-                href: "/video/stitch-follow",
-                subtitle: card.subtitle,
-                badge:
-                  card.badges[0]?.tone === "gold"
-                    ? "VIP"
-                    : card.badges[0]?.tone === "dark"
-                      ? "独播"
-                      : card.badges[0]?.tone === "purple"
-                        ? "首播"
-                        : card.badges[0]?.tone === "sky"
-                          ? "更新"
-                          : "热播",
-                updateText: card.meta,
-              }),
-            )}
-            variant="poster"
-            viewAllHref="/history"
-          />
-        </section>
+        {/* ========== 追剧分组列表：多组横向滚动，支持无限滚动分页 ========== */}
+        <FollowSectionList
+          initialSections={mockFollowSections}
+          className="mb-12 mt-2"
+        />
       </div>
     </div>
   )
@@ -306,7 +168,7 @@ function HeroThumbnail({ item }: { item: HeroThumb }) {
 
   return (
     <Link
-      href="/video/stitch-preview"
+      href="/watch/ep1"
       className="group relative aspect-video w-[72vw] shrink-0 snap-start overflow-hidden rounded-lg border border-white/5 bg-black/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#ff6a00]/50 sm:w-72 md:w-[calc((100%_-_2rem)/3)] lg:w-[calc((100%_-_3rem)/4)] lg:max-w-64"
       aria-label={`观看 ${item.title}`}
     >
