@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="600" viewBox="0 0 1920 600">
+  <rect width="1920" height="600" fill="#0f0f23"/>
+  <rect width="1920" height="600" fill="url(#g)" opacity="0.4"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="50%" stop-color="#16213e"/>
+      <stop offset="100%" stop-color="#0f3460"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1920" height="600" fill="url(#vignette)"/>
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" stop-color="transparent"/>
+      <stop offset="100%" stop-color="#0f0f23" stop-opacity="0.8"/>
+    </radialGradient>
+  </defs>
+  <circle cx="960" cy="280" r="80" fill="none" stroke="#e94560" stroke-width="3" opacity="0.4"/>
+  <polygon points="975,245 975,315 1020,280" fill="#e94560" opacity="0.5"/>
+  <text x="960" y="400" text-anchor="middle" fill="#c0c0d0" font-family="sans-serif" font-size="24" font-weight="bold">Banner</text>
+  <text x="960" y="435" text-anchor="middle" fill="#808090" font-family="sans-serif" font-size="16">横幅占位图</text>
+</svg>
