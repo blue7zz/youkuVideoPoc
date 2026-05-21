@@ -8,7 +8,10 @@ import type { DanmakuItem } from "@/mocks/watch"
 
 const VideoPlayer = dynamic(
   () => import("@/features/player/components/video-player").then((mod) => ({ default: mod.VideoPlayer })),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-black rounded-lg animate-pulse" /> },
+  {
+    ssr: false,
+    loading: () => <div className="aspect-video w-full bg-black rounded-lg" />,
+  },
 )
 
 type WatchContentProps = {

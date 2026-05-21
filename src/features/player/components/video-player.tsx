@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import DPlayer from "dplayer"
 import { usePlayerStore } from "@/features/player/stores/player-store"
 import type { Episode } from "@/features/watch/types"
@@ -18,16 +18,6 @@ type VideoPlayerProps = {
 /** 弹幕数据项（扩展类型，含运行时顺序） */
 type TimedDanmaku = { text: string; time: number; color: string; type: string }
 
-/**
- * VideoPlayer — 核心播放器组件（DPlayer 原生弹幕）
- *
- * DPlayer 内置 Canvas 弹幕引擎 + 原生输入栏 + 颜色选择器。
- * 弹幕开关通过 Zustand 控制 dp.danmaku.opacity()。
- *
- * 弹幕按时序调度：dp.danmaku.draw() 不接收 time 参数（文档确认），
- * 因此通过监听 timeupdate 事件，在视频播放到对应时间点时逐一绘制弹幕。
- * poolRef 持有已排序的弹幕池，cursorRef 记录下一个待绘制的索引。
- */
 export function VideoPlayer({
   episode,
   poster,
@@ -38,12 +28,12 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const dpRef = useRef<DPlayer | null>(null)
+  const [ready, setReady] = useState(false)
 
   const isMuted = usePlayerStore((s) => s.isMuted)
   const volume = usePlayerStore((s) => s.volume)
   const danmakuEnabled = usePlayerStore((s) => s.danmakuEnabled)
 
-  // 弹幕运行时状态：排序后的弹幕池 + 游标
   const poolRef = useRef<TimedDanmaku[]>([])
   const cursorRef = useRef(0)
 
@@ -79,6 +69,7 @@ export function VideoPlayer({
     })
 
     dpRef.current = dp
+    setReady(true)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(dp as any).on("timeupdate", () => {
@@ -129,6 +120,9 @@ export function VideoPlayer({
 
   return (
     <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-black">
+      {!ready && (
+        <div className="absolute inset-0 bg-black animate-pulse rounded-lg" />
+      )}
       <div ref={containerRef} className="w-full h-full" />
     </div>
   )
