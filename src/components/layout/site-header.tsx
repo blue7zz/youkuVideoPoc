@@ -98,19 +98,19 @@ export function SiteHeader({ className }: SiteHeaderProps) {
       )}
     >
       {/* ========== 左侧：搜索框，复刻 Stitch 中“飞驰人生3”的胶囊输入框 ========== */}
-      <div className="relative z-10 w-full max-w-xl">
+      <div className="relative z-10 w-52 lg:w-72 ml-auto">
         <input
           type="text"
-          className="h-11 w-full rounded-full border border-white/10 bg-neutral-500/25 py-2.5 pl-5 pr-12 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl placeholder:text-gray-300 outline-none transition-all focus:border-white/30 focus:bg-neutral-500/30 focus:ring-2 focus:ring-white/20"
+          className="h-10 w-full rounded-full border border-white/10 bg-neutral-500/25 py-2 pl-4 pr-10 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl placeholder:text-gray-300 outline-none transition-all focus:border-white/30 focus:bg-neutral-500/30 focus:ring-2 focus:ring-white/20"
           placeholder="飞驰人生3"
           readOnly
         />
         <button
           type="button"
           aria-label="搜索"
-          className="absolute right-3 top-1/2 rounded-full p-1 text-gray-400 transition-colors hover:text-[#ff6a00] -translate-y-1/2"
+          className="absolute right-2.5 top-1/2 rounded-full p-1 text-gray-400 transition-colors hover:text-[#ff6a00] -translate-y-1/2"
         >
-          <Search className="h-5 w-5" />
+          <Search className="h-4 w-4" />
         </button>
       </div>
 
