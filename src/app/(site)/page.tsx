@@ -3,6 +3,8 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { Play, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
+import { VideoRow } from "@/components/common/video-row"
+import type { VideoCardItem } from "@/features/home/types"
 
 type BadgeTone = "blue" | "gold" | "dark" | "purple" | "sky" | "glass"
 
@@ -68,7 +70,6 @@ const heroThumbs: HeroThumb[] = [
     imageUrl: "/images/stitch-home/thumb-comedy.png",
     leftBadges: [{ label: "新上线", tone: "purple" }],
     rightBadges: [{ label: "首播", tone: "dark" }],
-    imageFit: "contain",
   },
   {
     title: "机甲战神",
@@ -128,6 +129,42 @@ const followCards: FollowCard[] = [
     badges: [
       { label: "热度榜", tone: "blue" },
       { label: "独播", tone: "dark" },
+    ],
+  },
+  {
+    title: "周生如故",
+    subtitle: "任嘉伦白鹿倾情演绎",
+    meta: "剧 · 24集全",
+    badges: [
+      { label: "限免中", tone: "gold" },
+      { label: "独播", tone: "dark" },
+    ],
+  },
+  {
+    title: "乔家儿女",
+    subtitle: "白宇宋祖儿演绎家庭故事",
+    meta: "剧 · 36集全",
+    badges: [
+      { label: "VIP", tone: "gold" },
+      { label: "热播", tone: "blue" },
+    ],
+  },
+  {
+    title: "甄嬛传",
+    subtitle: "孙俪陈建斌经典宫廷大剧",
+    meta: "剧 · 76集全",
+    badges: [
+      { label: "VIP", tone: "gold" },
+      { label: "经典", tone: "purple" },
+    ],
+  },
+  {
+    title: "三体",
+    subtitle: "刘慈欣科幻巨作改编",
+    meta: "剧 · 30集全",
+    badges: [
+      { label: "独播", tone: "dark" },
+      { label: "高分", tone: "sky" },
     ],
   },
 ]
@@ -214,18 +251,42 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ========== 猜你在追：新增栏目，6 张竖版追剧卡片 ========== */}
+        {/* ========== 猜你在追：横向滚动列表，禁止拖拽，hover 显示箭头，末尾"查看全部" ========== */}
         <section className="mb-12 mt-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-2xl font-bold text-white">猜你在追</h2>
-            <span className="text-xs text-gray-500">超高清内容专区</span>
+            <Link
+              href="/history"
+              className="text-xs text-gray-400 transition-colors hover:text-gray-200"
+            >
+              换一换
+            </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-            {followCards.map((item) => (
-              <FollowPosterCard key={item.title} item={item} />
-            ))}
-          </div>
+          <VideoRow
+            items={followCards.map(
+              (card): VideoCardItem => ({
+                id: card.title,
+                title: card.title,
+                coverUrl: "/images/stitch-home/follow-poster.png",
+                href: "/video/stitch-follow",
+                subtitle: card.subtitle,
+                badge:
+                  card.badges[0]?.tone === "gold"
+                    ? "VIP"
+                    : card.badges[0]?.tone === "dark"
+                      ? "独播"
+                      : card.badges[0]?.tone === "purple"
+                        ? "首播"
+                        : card.badges[0]?.tone === "sky"
+                          ? "更新"
+                          : "热播",
+                updateText: card.meta,
+              }),
+            )}
+            variant="poster"
+            viewAllHref="/history"
+          />
         </section>
       </div>
     </div>
@@ -246,14 +307,14 @@ function HeroThumbnail({ item }: { item: HeroThumb }) {
   return (
     <Link
       href="/video/stitch-preview"
-      className="group relative aspect-video w-64 shrink-0 snap-start overflow-hidden rounded-lg border border-white/5 bg-black/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#ff6a00]/50"
+      className="group relative aspect-video w-[72vw] shrink-0 snap-start overflow-hidden rounded-lg border border-white/5 bg-black/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#ff6a00]/50 sm:w-72 md:w-[calc((100%_-_2rem)/3)] lg:w-[calc((100%_-_3rem)/4)] lg:max-w-64"
       aria-label={`观看 ${item.title}`}
     >
       <Image
         src={item.imageUrl}
         alt={item.title}
         fill
-        sizes="256px"
+        sizes="(min-width: 1024px) calc((100vw - 224px - 96px - 48px) / 4), (min-width: 768px) calc((100vw - 96px - 32px) / 3), 72vw"
         className={cn(
           item.imageFit === "contain" ? "object-contain" : "object-cover",
           item.imageDimmed && "opacity-80",
@@ -307,45 +368,6 @@ function HeroThumbnail({ item }: { item: HeroThumb }) {
  *
  * Stitch 生成稿中六张卡片共用同一张占位海报，因此这里保留同一张本地素材，
  * 通过不同标题、角标和右下角 meta 文案还原栏目内容。
- */
-function FollowPosterCard({ item }: { item: FollowCard }) {
-  return (
-    <Link href="/video/stitch-follow" className="group cursor-pointer" aria-label={`观看 ${item.title}`}>
-      <div className="relative mb-3 aspect-[3/4] overflow-hidden rounded-lg border border-transparent transition-all duration-300 group-hover:border-[#ff6a00]/50">
-        <Image
-          src="/images/stitch-home/follow-poster.png"
-          alt={item.title}
-          fill
-          sizes="(min-width: 1280px) 16vw, (min-width: 640px) 33vw, 50vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-
-        <div className="absolute left-2 top-2 flex gap-1">
-          {item.badges.map((badge) => (
-            <Badge key={badge.label} tone={badge.tone}>
-              {badge.label}
-            </Badge>
-          ))}
-        </div>
-
-        <div className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-gray-300 backdrop-blur-sm">
-          {item.meta}
-        </div>
-      </div>
-
-      <h3 className="truncate font-medium text-white transition-colors group-hover:text-[#ff6a00]">
-        {item.title}
-      </h3>
-      <p className="truncate text-xs text-gray-500">{item.subtitle}</p>
-    </Link>
-  )
-}
-
-/**
- * 角标组件
- *
- * 把设计稿里的蓝色、金色、半透明和暗色标签抽象成有限 tone，
- * 既方便复刻当前页面，也避免在每张卡片里重复硬编码 className。
  */
 function Badge({
   tone,

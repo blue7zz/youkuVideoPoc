@@ -29,7 +29,7 @@ function VideoCardPoster({ item, badgePosition = "right" }: { item: VideoCardIte
   return (
     <Link
       href={item.href}
-      className="group block"
+      className="group/card block"
       aria-label={`观看 ${item.title}`}
     >
       {/* ---- 封面区域 ---- */}
@@ -38,7 +38,7 @@ function VideoCardPoster({ item, badgePosition = "right" }: { item: VideoCardIte
           src={item.coverUrl}
           alt={item.title}
           fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-cover transition-transform duration-300 group-hover/card:scale-105"
           containerClassName="h-full w-full"
         />
 
@@ -58,8 +58,8 @@ function VideoCardPoster({ item, badgePosition = "right" }: { item: VideoCardIte
 
       {/* ---- 信息区域 ---- */}
       <div className="mt-2 space-y-1">
-        {/* 标题：单行截断，hover 联动主色 */}
-        <p className="text-sm font-medium leading-snug line-clamp-1 transition-colors group-hover:text-primary">
+        {/* 标题：单行截断，白色不变 */}
+        <p className="text-sm font-medium leading-snug line-clamp-1 text-white">
           {item.title}
         </p>
         {/* 副标题（可选）：单行截断，弱化色彩 */}

@@ -205,13 +205,17 @@ export const mockHomePageData: HomePageData = {
     score: Math.round((8.5 + (10 - i) * 0.1) * 10) / 10,
   })),
 
-  /** 继续观看 — 用户上次观看的进度 */
-  continueWatching: Array.from({ length: 6 }, (_, i) => ({
+  /** 猜你在追 — 用户上次观看的进度，10 项保证溢出一次向右滚动 */
+  continueWatching: Array.from({ length: 10 }, (_, i) => ({
     id: `cw${i + 1}`,
-    title: ["庆余年", "狂飙", "三体", "漫长的季节", "甄嬛传", "长安十二时辰"][i],
-    coverUrl: LANDSCAPE,
+    title: [
+      "庆余年", "狂飙", "三体", "漫长的季节", "甄嬛传",
+      "长安十二时辰", "周生如故", "黑夜告白", "这是我的岛", "乔家儿女",
+    ][i],
+    coverUrl: POSTER,
     href: `/watch/e${i + 1}`,
     subtitle: `看到第${(i + 1) * 5}集`,
-    updateText: `剩余${(6 - i) * 10}分钟`,
+    badge: (["VIP", "独播", "热播"] as const)[i % 3],
+    updateText: `剩余${(10 - i) * 8}分钟`,
   })),
 }
