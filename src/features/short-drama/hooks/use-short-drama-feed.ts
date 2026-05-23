@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, type MutableRefObject } from "react"
 import type {
   ShortDramaCategory,
   ShortDramaItem,
@@ -9,6 +9,7 @@ import type {
 export function useShortDramaFeed(
   items: ShortDramaItem[],
   initialCategory: ShortDramaCategory = "hot",
+  scrollToIndexRef?: MutableRefObject<((index: number) => void) | null>,
 ) {
   const [activeCategory, setActiveCategory] =
     useState<ShortDramaCategory>(initialCategory)
@@ -24,15 +25,22 @@ export function useShortDramaFeed(
     return matched.length > 0 ? matched : items
   }, [items, activeCategory])
 
-  const safeIndex = Math.min(currentIndex, Math.max(filteredItems.length - 1, 0))
+  const safeIndex = Math.min(
+    currentIndex,
+    Math.max(filteredItems.length - 1, 0),
+  )
   const currentItem = filteredItems[safeIndex] ?? items[0]
 
   const goPrev = () => {
-    setCurrentIndex((i) => (i <= 0 ? filteredItems.length - 1 : i - 1))
+    const nextIndex =
+      safeIndex <= 0 ? filteredItems.length - 1 : safeIndex - 1
+    scrollToIndexRef?.current?.(nextIndex)
   }
 
   const goNext = () => {
-    setCurrentIndex((i) => (i >= filteredItems.length - 1 ? 0 : i + 1))
+    const nextIndex =
+      safeIndex >= filteredItems.length - 1 ? 0 : safeIndex + 1
+    scrollToIndexRef?.current?.(nextIndex)
   }
 
   const selectCategory = (category: ShortDramaCategory) => {
@@ -46,6 +54,7 @@ export function useShortDramaFeed(
     filteredItems,
     currentItem,
     currentIndex: safeIndex,
+    setCurrentIndex,
     goPrev,
     goNext,
   }

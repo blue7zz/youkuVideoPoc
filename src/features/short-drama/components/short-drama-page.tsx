@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import {
   SITE_CONTENT_HEIGHT_CLASS,
   SITE_PAGE_BG_CLASS,
@@ -8,22 +9,26 @@ import { cn } from "@/lib/utils/cn"
 import type { ShortDramaFeedData } from "@/features/short-drama/types"
 import { useShortDramaFeed } from "@/features/short-drama/hooks/use-short-drama-feed"
 import { ShortDramaCategoryTabs } from "@/features/short-drama/components/short-drama-category-tabs"
-import { ShortDramaStage } from "@/features/short-drama/components/short-drama-stage"
+import { ShortDramaScrollFeed } from "@/features/short-drama/components/short-drama-scroll-feed"
 
 type ShortDramaPageProps = {
   data: ShortDramaFeedData
 }
 
 export function ShortDramaPage({ data }: ShortDramaPageProps) {
+  const scrollToIndexRef = useRef<((index: number) => void) | null>(null)
+
   const {
     activeCategory,
     selectCategory,
-    currentItem,
+    filteredItems,
+    currentIndex,
+    setCurrentIndex,
     goPrev,
     goNext,
-  } = useShortDramaFeed(data.items, "hot")
+  } = useShortDramaFeed(data.items, "hot", scrollToIndexRef)
 
-  if (!currentItem) {
+  if (filteredItems.length === 0) {
     return (
       <div
         className={cn(
@@ -49,11 +54,14 @@ export function ShortDramaPage({ data }: ShortDramaPageProps) {
         activeCategory={activeCategory}
         onSelect={selectCategory}
       />
-      <ShortDramaStage
-        key={currentItem.id}
-        item={currentItem}
+      <ShortDramaScrollFeed
+        items={filteredItems}
+        activeIndex={currentIndex}
+        onActiveIndexChange={setCurrentIndex}
         onPrev={goPrev}
         onNext={goNext}
+        resetKey={activeCategory}
+        scrollToIndexRef={scrollToIndexRef}
       />
     </div>
   )

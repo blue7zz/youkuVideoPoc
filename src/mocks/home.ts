@@ -4,6 +4,7 @@
  * 启用方式：设置环境变量 NEXT_PUBLIC_USE_MOCK=true
  */
 import type { HomePageData, FollowSection } from "@/features/home/types"
+import { mockScoreFromSeed } from "@/lib/utils/mock-score"
 
 /**
  * 本地占位图路径 — 位于 public/images/ 目录下
@@ -128,7 +129,7 @@ export const mockHomePageData: HomePageData = {
         href: `/video/v${i + 30}`,
         subtitle: `综·更新至${i + 1}期`,
         badge: (["VIP", "独播", "首播"] as const)[i % 3],
-        score: Math.round((7.5 + Math.random() * 2) * 10) / 10,
+        score: mockScoreFromSeed(`music-variety-m${i + 1}`, 7.5, 2),
       })),
     },
     {
@@ -158,7 +159,7 @@ export const mockHomePageData: HomePageData = {
         href: `/video/v${i + 70}`,
         subtitle: `共${(i + 3) * 10}集`,
         badge: (["VIP", "独播", "热播"] as const)[i % 3],
-        score: Math.round((8.0 + Math.random() * 1.5) * 10) / 10,
+        score: mockScoreFromSeed(`hot-drama-h${i + 1}`, 8.0, 1.5),
         updateText: i < 3 ? "有更新" : undefined,
       })),
     },
@@ -189,7 +190,7 @@ export const mockHomePageData: HomePageData = {
         href: `/video/v${i + 110}`,
         subtitle: `${(i + 1) * 0.5 + 7}分`,
         badge: (["首播", "VIP", "热播"] as const)[i % 3],
-        score: Math.round((7.0 + Math.random() * 2.5) * 10) / 10,
+        score: mockScoreFromSeed(`new-movies-mv${i + 1}`, 7.0, 2.5),
         category: "电影",
       })),
     },
@@ -297,7 +298,10 @@ function generateFollowPage(name: string, page: number, totalPages: number): Fol
       href: `/video/v-${name}-${page}-${i + 1}`,
       subtitle: subtitles[i % subtitles.length],
       badge: badges[i % badges.length],
-      score: i < 5 ? Math.round((7 + Math.random() * 2.5) * 10) / 10 : undefined,
+      score:
+        i < 5
+          ? mockScoreFromSeed(`${name}-p${page}-${i + 1}`, 7, 2.5)
+          : undefined,
       updateText: i % 3 === 0 ? `更新至${(page * 10 + i)}集` : undefined,
     })),
     page,

@@ -23,7 +23,9 @@ export type VerticalVideoPlayerHandle = {
 
 type VerticalVideoPlayerProps = {
   item: ShortDramaItem
+  isActive?: boolean
   autoPlay?: boolean
+  preload?: "none" | "metadata" | "auto"
   className?: string
   onTimeUpdate?: (current: number, duration: number) => void
   onPlayStateChange?: (playing: boolean) => void
@@ -33,7 +35,15 @@ export const VerticalVideoPlayer = forwardRef<
   VerticalVideoPlayerHandle,
   VerticalVideoPlayerProps
 >(function VerticalVideoPlayer(
-  { item, autoPlay = true, className, onTimeUpdate, onPlayStateChange },
+  {
+    item,
+    isActive = true,
+    autoPlay = true,
+    preload = "metadata",
+    className,
+    onTimeUpdate,
+    onPlayStateChange,
+  },
   ref,
 ) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -76,27 +86,37 @@ export const VerticalVideoPlayer = forwardRef<
     const v = videoRef.current
     if (!v) return
     v.load()
+  }, [item.id, item.videoUrl])
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+
+    if (!isActive) {
+      v.pause()
+      setIsPlaying(false)
+      onPlayStateChange?.(false)
+      return
+    }
+
     if (autoPlay) {
       void v.play().catch(() => {
         /* autoplay blocked */
       })
     }
-  }, [item.id, item.videoUrl, autoPlay])
+  }, [isActive, autoPlay, item.id, onPlayStateChange])
 
   return (
     <div
-      className={cn(
-        "overflow-hidden bg-black",
-        className,
-      )}
+      className={cn("relative overflow-hidden bg-black", className)}
     >
       <video
         ref={videoRef}
-        key={item.id}
         className="h-full w-full object-cover"
         src={item.playType === "mp4" ? item.videoUrl : undefined}
         poster={item.posterUrl}
         playsInline
+        preload={preload}
         onPlay={() => {
           setIsPlaying(true)
           onPlayStateChange?.(true)
@@ -106,10 +126,12 @@ export const VerticalVideoPlayer = forwardRef<
           onPlayStateChange?.(false)
         }}
         onTimeUpdate={(e) => {
+          if (!isActive) return
           const v = e.currentTarget
           onTimeUpdate?.(v.currentTime, v.duration || 0)
         }}
         onClick={() => {
+          if (!isActive) return
           const v = videoRef.current
           if (!v) return
           if (v.paused) void v.play()
@@ -119,13 +141,13 @@ export const VerticalVideoPlayer = forwardRef<
       <div className="pointer-events-none absolute right-3 top-3 rounded bg-black/30 px-2 py-0.5 text-xs font-medium text-white/90">
         优酷
       </div>
-      {!isPlaying && (
+      {isActive && !isPlaying ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-black/40">
             <span className="ml-1 border-y-[10px] border-l-[16px] border-y-transparent border-l-white" />
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   )
 })

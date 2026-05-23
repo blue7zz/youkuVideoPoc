@@ -1,5 +1,6 @@
 import type { HomeSection } from "@/features/home/types"
 import type { ChannelPageData } from "@/features/channel/types"
+import { mockScoreFromSeed } from "@/lib/utils/mock-score"
 
 /**
  * 频道页 Mock 数据 —— 按 slug 提供不同的频道内容
@@ -46,7 +47,7 @@ function generateVideoItems(count: number): HomeSection["items"] {
     href: `/video/v${i + 100}`,
     subtitle: `更新至${Math.floor(i / 2) + 1}集`,
     badge: badges[i % badges.length],
-    score: Math.round((7 + Math.random() * 2.5) * 10) / 10,
+    score: mockScoreFromSeed(`ch-v-${i + 1}`, 7, 2.5),
   }))
 }
 

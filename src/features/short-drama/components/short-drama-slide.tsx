@@ -16,15 +16,15 @@ import {
   type VerticalVideoPlayerHandle,
 } from "@/features/short-drama/components/vertical-video-player"
 
-type ShortDramaStageProps = {
+type ShortDramaSlideProps = {
   item: ShortDramaItem
   onPrev: () => void
   onNext: () => void
 }
 
-export function ShortDramaStage({ item, onPrev, onNext }: ShortDramaStageProps) {
+export function ShortDramaSlide({ item, onPrev, onNext }: ShortDramaSlideProps) {
   const playerRef = useRef<VerticalVideoPlayerHandle>(null)
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const isMuted = usePlayerStore((s) => s.isMuted)
@@ -38,21 +38,17 @@ export function ShortDramaStage({ item, onPrev, onNext }: ShortDramaStageProps) 
   return (
     <div
       className={cn(
-        "relative flex min-h-0 flex-1 w-full overflow-hidden",
+        "relative flex h-full w-full min-h-0",
         SHORT_DRAMA_STAGE_PADDING_CLASS,
         SITE_PAGE_BG_CLASS,
       )}
     >
-      <div
-        className={cn(
-          "relative h-full w-full min-h-0 min-w-0",
-          "overflow-hidden rounded-lg",
-        )}
-      >
+      <div className="relative h-full w-full min-h-0 min-w-0 overflow-hidden rounded-lg">
         <VerticalVideoPlayer
           ref={playerRef}
           item={item}
           autoPlay
+          preload="auto"
           className="absolute inset-0 h-full w-full"
           onTimeUpdate={handleTimeUpdate}
           onPlayStateChange={setIsPlaying}

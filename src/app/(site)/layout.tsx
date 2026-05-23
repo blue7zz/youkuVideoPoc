@@ -18,7 +18,8 @@
  * 侧边栏在 lg+ 屏幕显示，小屏隐藏。
  * 切换路由时侧边栏保持不动（Next.js 布局持久化），右侧内容区域随路由更新。
  */
-import { SiteHeader } from "@/components/layout/site-header"
+import { SiteHeaderMounted } from "@/components/layout/site-header-mounted"
+import { SiteRestoreAfter404 } from "@/components/layout/site-restore-after-404"
 import { SITE_SIDEBAR_WIDTH_CLASS } from "@/components/layout/layout-constants"
 import { SiteSidebarWrapper } from "@/components/layout/site-sidebar-wrapper"
 import { cn } from "@/lib/utils/cn"
@@ -30,7 +31,8 @@ export default function SiteLayout({
 }) {
   return (
     <div className="min-h-screen bg-[#0f0f13] text-white">
-      <SiteHeader />
+      <SiteRestoreAfter404 />
+      <SiteHeaderMounted />
       <SiteSidebarWrapper />
 
       {/*
