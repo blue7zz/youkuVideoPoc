@@ -17,7 +17,6 @@ type FilterTagPanelProps = {
   state: FilterState
   onTypeChange: (value: string) => void
   onDimensionChange: (key: FilterParamKey, value: string) => void
-  observerRef?: React.RefObject<HTMLDivElement | null>
 }
 
 function FilterTag({
@@ -53,7 +52,6 @@ export function FilterTagPanel({
   state,
   onTypeChange,
   onDimensionChange,
-  observerRef,
 }: FilterTagPanelProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const totalRows = FILTER_DIMENSION_ROWS.length
@@ -63,7 +61,7 @@ export function FilterTagPanel({
   const showExpandBtn = 1 + FILTER_DIMENSION_ROWS.length > SEARCH_ITEM_MIN
 
   return (
-    <div ref={observerRef} className="overflow-hidden rounded-md pt-6 text-sm">
+    <div className="overflow-hidden rounded-md pt-6 text-sm">
       <div className="flex flex-wrap items-start">
         <span className="mr-0 inline-flex h-8 shrink-0 items-center px-3 text-[#ccc] opacity-50">
           {FILTER_TYPE_ROW.label}

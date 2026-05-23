@@ -60,25 +60,3 @@ export function serializeFilterState(state: FilterState): string {
 
   return parts.length ? parts.join("&") : `type_${encodeURIComponent("电视剧")}`
 }
-
-/** 顶栏摘要：电视剧 · 全部 · 言情 · … */
-export function buildFilterSummary(state: FilterState): string {
-  const parts: string[] = [state.type || "电视剧"]
-
-  const dimensionLabels: Array<{ key: FilterParamKey; label: string }> = [
-    { key: "area", label: "地区" },
-    { key: "genre", label: "类型" },
-    { key: "year", label: "年份" },
-    { key: "paid", label: "资费" },
-    { key: "status", label: "状态" },
-    { key: "production", label: "出品" },
-  ]
-
-  dimensionLabels.forEach(({ key }) => {
-    const val = state[key]
-    parts.push(val ? val : "全部")
-  })
-
-  parts.push(state.sort || "最热")
-  return parts.join(" · ")
-}

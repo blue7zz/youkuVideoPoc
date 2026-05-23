@@ -16,7 +16,7 @@ import { SITE_SIDEBAR_WIDTH_CLASS } from "@/components/layout/layout-constants"
 
 /** 侧边栏导航属性 */
 export type SiteSidebarProps = {
-  /** 当前激活的频道标识（对应频道 slug），用于高亮当前项 */
+  /** 当前激活的频道 slug；`""` 为首页；`undefined` 表示无选中（如筛选页） */
   currentSlug?: string
   /** 自定义类名 */
   className?: string
@@ -39,8 +39,6 @@ const CHANNELS: {
 ]
 
 export function SiteSidebar({ currentSlug, className }: SiteSidebarProps) {
-  const activeSlug = currentSlug ?? ""
-
   return (
     <aside
       className={cn(
@@ -61,7 +59,8 @@ export function SiteSidebar({ currentSlug, className }: SiteSidebarProps) {
 
       <nav className="flex flex-1 flex-col gap-1 px-2 py-6">
         {CHANNELS.map(({ slug, label, icon: Icon, tone = "default" }) => {
-          const isActive = slug === activeSlug
+          const isActive =
+            currentSlug !== undefined && slug === currentSlug
 
           return (
             <div key={slug || "home"}>

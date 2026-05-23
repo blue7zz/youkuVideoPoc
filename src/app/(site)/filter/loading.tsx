@@ -3,9 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 export default function FilterPageLoading() {
   return (
     <div className="flex h-[calc(100vh-5rem)] flex-col bg-[#16161a] px-[46px] text-white">
-      <div className="flex h-14 shrink-0 items-center gap-4">
+      <div className="flex h-14 shrink-0 items-center">
         <Skeleton className="h-6 w-20" />
-        <Skeleton className="mx-auto h-5 w-64 max-w-[60%]" />
       </div>
       <div className="flex-1 space-y-4 pt-6">
         <div className="flex flex-wrap gap-2">

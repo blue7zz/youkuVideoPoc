@@ -18,12 +18,10 @@ type FilterPageContentProps = {
 export function FilterPageContent({ initialData }: FilterPageContentProps) {
   const router = useRouter()
   const scrollRef = useRef<HTMLDivElement>(null)
-  const tagObserverRef = useRef<HTMLDivElement>(null)
-  const { state, summary, setFilterValue } = useFilterParams()
+  const { state, setFilterValue } = useFilterParams()
 
   const [data, setData] = useState(initialData)
   const [loading, setLoading] = useState(false)
-  const [showSummary, setShowSummary] = useState(true)
 
   const filterKey = JSON.stringify(state)
   const initialFilterKeyRef = useRef(filterKey)
@@ -47,23 +45,6 @@ export function FilterPageContent({ initialData }: FilterPageContentProps) {
     }
   }, [filterKey, state])
 
-  useEffect(() => {
-    const target = tagObserverRef.current
-    if (!target) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          setShowSummary(entry.boundingClientRect.bottom >= 80)
-        })
-      },
-      { rootMargin: "200px 0px 200px 0px", threshold: [0, 1] },
-    )
-
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [])
-
   const handleBack = useCallback(() => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back()
@@ -72,19 +53,10 @@ export function FilterPageContent({ initialData }: FilterPageContentProps) {
     }
   }, [router])
 
-  const scrollToTop = useCallback(() => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: "auto" })
-  }, [])
-
   return (
     <div className="flex h-[calc(100vh-5rem)] flex-col bg-[#16161a] text-white">
       <div className="shrink-0 px-[46px]">
-        <FilterTopBar
-          summary={summary}
-          showSummary={showSummary}
-          onBack={handleBack}
-          onSummaryClick={scrollToTop}
-        />
+        <FilterTopBar onBack={handleBack} />
       </div>
 
       <div
@@ -93,7 +65,6 @@ export function FilterPageContent({ initialData }: FilterPageContentProps) {
       >
         <div className="px-[46px] pb-8">
           <FilterTagPanel
-            observerRef={tagObserverRef}
             state={state}
             onTypeChange={(value) => setFilterValue("type", value)}
             onDimensionChange={(key, value) => setFilterValue(key, value)}

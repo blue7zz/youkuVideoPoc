@@ -3,7 +3,6 @@
 import { useCallback, useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
-  buildFilterSummary,
   parseFilterQuery,
   serializeFilterState,
 } from "@/features/filter/lib/filter-params"
@@ -15,8 +14,6 @@ export function useFilterParams() {
 
   const filterRaw = searchParams.get("filter")
   const state = useMemo(() => parseFilterQuery(filterRaw), [filterRaw])
-  const summary = useMemo(() => buildFilterSummary(state), [state])
-
   const setFilterState = useCallback(
     (next: FilterState) => {
       const serialized = serializeFilterState(next)
@@ -36,7 +33,6 @@ export function useFilterParams() {
 
   return {
     state,
-    summary,
     filterQuery: filterRaw ?? serializeFilterState(state),
     setFilterState,
     setFilterValue,
