@@ -1,7 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
 import { HERO_LEFT_EDGE_GRADIENT } from "@/components/layout/layout-gradients"
 import { FollowSectionList } from "@/components/common/follow-section-list"
@@ -119,17 +118,7 @@ export default function HomePage() {
               浙江卫视观察类真人秀，以“爸气回归”为主题，探讨育儿责任、亲子沟通与家庭关系相关议题。
             </p>
 
-            <div className="relative flex items-center gap-4">
-              <PlayButton href="/watch/ep1" />
-
-              <button
-                type="button"
-                aria-label="静音"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/60 md:absolute md:right-0"
-              >
-                <VolumeX className="h-5 w-5" />
-              </button>
-            </div>
+            <PlayButton href="/watch/ep1" />
           </div>
 
           {/* 缩略图横排（巨雨云间 / 神印王座等）— Hero 背景底边到此为止 */}
