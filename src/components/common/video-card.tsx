@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils/cn"
 import { ImageWithFallback } from "@/components/common/image-with-fallback"
 import { Badge } from "@/components/common/badge"
 import { ScoreBadge } from "@/components/common/score-badge"
+import { prefetchDPlayer } from "@/features/player/lib/prefetch-dplayer"
+
+function prefetchWatchPlayer(href: string) {
+  if (href.startsWith("/watch/")) {
+    prefetchDPlayer()
+  }
+}
 
 // ============================================================
 // VideoCardItem.badge 中文值 → Badge 组件 variant 英文值的映射
@@ -31,6 +38,8 @@ function VideoCardPoster({ item, badgePosition = "right" }: { item: VideoCardIte
       href={item.href}
       className="group/card block"
       aria-label={`观看 ${item.title}`}
+      onMouseEnter={() => prefetchWatchPlayer(item.href)}
+      onFocus={() => prefetchWatchPlayer(item.href)}
     >
       {/* ---- 封面区域 ---- */}
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
@@ -84,6 +93,8 @@ function VideoCardLandscape({ item }: { item: VideoCardItem }) {
       href={item.href}
       className="group flex gap-3"
       aria-label={`观看 ${item.title}`}
+      onMouseEnter={() => prefetchWatchPlayer(item.href)}
+      onFocus={() => prefetchWatchPlayer(item.href)}
     >
       {/* ---- 左侧封面 ---- */}
       <div className="relative w-40 shrink-0 overflow-hidden rounded-lg">

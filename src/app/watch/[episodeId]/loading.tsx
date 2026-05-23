@@ -1,5 +1,5 @@
 import { PlayerSkeleton } from "@/features/player/components/player-skeleton"
-import { LoadingCard } from "@/components/common/loading-card"
+import { WatchBelowFoldSkeleton } from "@/features/watch/components/watch-below-fold-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /**
@@ -8,27 +8,13 @@ import { Skeleton } from "@/components/ui/skeleton"
  */
 export default function WatchPageLoading() {
   return (
-    <div className="flex max-w-[1920px] mx-auto px-4 py-6 gap-6">
-      <div className="flex-1 flex flex-col min-w-0">
-        <PlayerSkeleton />
-
-        <section className="mt-6 flex-1 space-y-4">
-          <div className="flex items-center gap-4 overflow-hidden">
-            <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-9 w-28 shrink-0 rounded-full" />
-            ))}
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <LoadingCard key={i} />
-            ))}
-          </div>
-        </section>
+    <div className="mx-auto flex max-w-[1920px] gap-6 px-4 py-6">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PlayerSkeleton message="加载播放页…" />
+        <WatchBelowFoldSkeleton />
       </div>
 
-      <aside className="hidden lg:flex w-[360px] shrink-0 flex-col gap-4">
+      <aside className="hidden w-[360px] shrink-0 flex-col gap-4 lg:flex">
         <Skeleton className="h-10 w-full rounded-lg" />
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-4 w-full" />

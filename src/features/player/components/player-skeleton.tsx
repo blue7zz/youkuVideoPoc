@@ -2,19 +2,25 @@ import { cn } from "@/lib/utils/cn"
 
 type PlayerSkeletonProps = {
   className?: string
+  message?: string
 }
 
-export function PlayerSkeleton({ className }: PlayerSkeletonProps) {
+export function PlayerSkeleton({ className, message }: PlayerSkeletonProps) {
   return (
     <div
       className={cn(
         "relative aspect-video w-full bg-black animate-pulse rounded-lg overflow-hidden",
         className,
       )}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
     >
-      <div className="absolute inset-0 flex items-center justify-center">
-        {/* 中央播放按钮占位 */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
         <div className="h-16 w-16 rounded-full bg-white/10" />
+        {message ? (
+          <p className="text-sm font-medium text-white/70">{message}</p>
+        ) : null}
       </div>
       {/* 底部控制栏占位 */}
       <div className="absolute bottom-0 inset-x-0 h-12 bg-gradient-to-t from-black/60 to-transparent">

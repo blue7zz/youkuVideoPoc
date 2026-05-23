@@ -1,9 +1,16 @@
 import { getWatchPageData } from "@/features/watch/api/get-watch-page-data"
-import { mockDanmakuPool, mockWatchActors, mockWatchDetail, mockEpisodes, mockDiscussions, mockRecommendations } from "@/mocks/watch"
+import {
+  mockDanmakuPool,
+  mockWatchActors,
+  mockWatchDetail,
+  mockEpisodes,
+  mockDiscussions,
+  mockRecommendations,
+} from "@/mocks/watch"
 import { WatchContent } from "./watch-content"
-import { ActorFilterBar } from "@/features/watch/components/actor-filter-bar"
-import { RecommendationGrid } from "@/features/watch/components/recommendation-grid"
 import { WatchSidePanel } from "@/features/watch/components/watch-side-panel"
+import { WatchPageBelowFoldLazy } from "@/features/watch/components/watch-page-below-fold-lazy"
+import { getMediaOrigin } from "@/lib/utils/media-origin"
 
 export default async function WatchPage({
   params,
@@ -12,6 +19,7 @@ export default async function WatchPage({
 }) {
   const { episodeId } = await params
   const data = await getWatchPageData(episodeId)
+  const videoOrigin = getMediaOrigin(data.currentEpisode.playUrl)
 
   return (
     <>
@@ -23,35 +31,32 @@ export default async function WatchPage({
           fetchPriority="high"
         />
       ) : null}
-    <div className="flex max-w-[1920px] mx-auto px-4 py-6 gap-6">
-      {/* ======== 左侧：播放器 + 筛选栏 + 推荐网格 ======== */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <div className="shadow-2xl">
+      {videoOrigin ? (
+        <link rel="preconnect" href={videoOrigin} crossOrigin="anonymous" />
+      ) : null}
+      <div className="mx-auto flex max-w-[1920px] gap-6 px-4 py-6">
+        <div className="flex min-w-0 flex-1 flex-col">
           <WatchContent
             episode={data.currentEpisode}
             episodes={data.episodes}
             poster={data.video.coverUrl}
             danmakuPool={mockDanmakuPool}
           />
+
+          <WatchPageBelowFoldLazy
+            actors={mockWatchActors}
+            recommendations={mockRecommendations}
+          />
         </div>
 
-        <section className="mt-6 flex-1">
-          <ActorFilterBar actors={mockWatchActors} />
-          <div className="mt-2">
-            <RecommendationGrid items={mockRecommendations} />
-          </div>
-        </section>
+        <aside className="hidden max-h-[calc(100vh-4rem)] w-[360px] shrink-0 overflow-y-auto pr-2 lg:block">
+          <WatchSidePanel
+            detail={mockWatchDetail}
+            episodes={mockEpisodes}
+            discussions={mockDiscussions}
+          />
+        </aside>
       </div>
-
-      {/* ======== 右侧面板：剧集信息 / 选集 / 讨论 ======== */}
-      <aside className="hidden lg:block w-[360px] shrink-0 overflow-y-auto max-h-[calc(100vh-4rem)] pr-2">
-        <WatchSidePanel
-          detail={mockWatchDetail}
-          episodes={mockEpisodes}
-          discussions={mockDiscussions}
-        />
-      </aside>
-    </div>
     </>
   )
 }

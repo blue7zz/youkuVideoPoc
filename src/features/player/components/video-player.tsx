@@ -1,29 +1,42 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import type DPlayer from "dplayer"
 import "@/features/player/dplayer-overrides.css"
 import { cn } from "@/lib/utils/cn"
 import { usePlayerStore } from "@/features/player/stores/player-store"
 import { PlayerError } from "@/features/player/components/player-error"
+import { PlayerLoadingOverlay } from "@/features/player/components/player-loading-overlay"
 import type { Episode } from "@/features/watch/types"
+
+export type PlayerPhase =
+  | "importing"
+  | "initializing"
+  | "buffering"
+  | "ready"
+  | "error"
+
+const PHASE_MESSAGE: Record<
+  Exclude<PlayerPhase, "ready" | "error">,
+  string
+> = {
+  importing: "正在加载播放器…",
+  initializing: "正在初始化播放器…",
+  buffering: "正在缓冲视频…",
+}
 
 type VideoPlayerProps = {
   episode: Episode
   poster?: string
   onProgress?: (seconds: number, duration: number) => void
   onEnded?: () => void
-  /** 预置弹幕数据：{ text, time, color } */
   danmakuPool?: { text: string; time: number; color?: string }[]
   autoPlay?: boolean
   className?: string
+  onLoadPhaseChange?: (phase: PlayerPhase) => void
 }
 
-/** 弹幕数据项（扩展类型，含运行时顺序） */
 type TimedDanmaku = { text: string; time: number; color: string; type: string }
-
-type PlayerLoadState = "loading" | "ready" | "error"
 
 export function VideoPlayer({
   episode,
@@ -33,10 +46,11 @@ export function VideoPlayer({
   danmakuPool,
   autoPlay = false,
   className,
+  onLoadPhaseChange,
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const dpRef = useRef<DPlayer | null>(null)
-  const [loadState, setLoadState] = useState<PlayerLoadState>("loading")
+  const [phase, setPhase] = useState<PlayerPhase>("importing")
   const [retryKey, setRetryKey] = useState(0)
 
   const isMuted = usePlayerStore((s) => s.isMuted)
@@ -49,13 +63,19 @@ export function VideoPlayer({
   const onEndedRef = useRef(onEnded)
   const danmakuPoolRef = useRef(danmakuPool)
   const danmakuEnabledRef = useRef(danmakuEnabled)
+  const onLoadPhaseChangeRef = useRef(onLoadPhaseChange)
 
   useEffect(() => {
     onProgressRef.current = onProgress
     onEndedRef.current = onEnded
     danmakuPoolRef.current = danmakuPool
     danmakuEnabledRef.current = danmakuEnabled
+    onLoadPhaseChangeRef.current = onLoadPhaseChange
   })
+
+  useEffect(() => {
+    onLoadPhaseChangeRef.current?.(phase)
+  }, [phase])
 
   useEffect(() => {
     const link = document.createElement("link")
@@ -72,7 +92,11 @@ export function VideoPlayer({
     if (!containerRef.current) return
 
     let cancelled = false
-    setLoadState("loading")
+    const setPlayerPhase = (next: PlayerPhase) => {
+      if (!cancelled) setPhase(next)
+    }
+
+    setPlayerPhase("importing")
 
     if (dpRef.current) {
       dpRef.current.destroy()
@@ -89,10 +113,14 @@ export function VideoPlayer({
       .sort((a, b) => a.time - b.time)
     cursorRef.current = 0
 
+    let removeVideoListeners: (() => void) | undefined
+
     void (async () => {
       try {
         const { default: DPlayerCtor } = await import("dplayer")
         if (cancelled || !containerRef.current) return
+
+        setPlayerPhase("initializing")
 
         const dp = new DPlayerCtor({
           container: containerRef.current,
@@ -112,17 +140,31 @@ export function VideoPlayer({
         }
 
         dpRef.current = dp
+        setPlayerPhase("buffering")
 
         const markReady = () => {
-          if (!cancelled) setLoadState("ready")
+          if (!cancelled) setPlayerPhase("ready")
         }
         const markError = () => {
-          if (!cancelled) setLoadState("error")
+          if (!cancelled) setPlayerPhase("error")
+        }
+
+        const onWaiting = () => {
+          if (cancelled || !autoPlay) return
+          if (dp.video.currentTime > 0.5) return
+          setPlayerPhase("buffering")
+        }
+
+        const onPlaying = () => {
+          if (cancelled) return
+          if (dp.video.readyState >= 2) markReady()
         }
 
         dp.video.addEventListener("canplay", markReady)
         dp.video.addEventListener("loadeddata", markReady)
         dp.video.addEventListener("error", markError)
+        dp.video.addEventListener("waiting", onWaiting)
+        dp.video.addEventListener("playing", onPlaying)
 
         if (dp.video.readyState >= 2) {
           markReady()
@@ -152,13 +194,22 @@ export function VideoPlayer({
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ;(dp as any).on("ended", () => onEndedRef.current?.())
+
+        removeVideoListeners = () => {
+          dp.video.removeEventListener("canplay", markReady)
+          dp.video.removeEventListener("loadeddata", markReady)
+          dp.video.removeEventListener("error", markError)
+          dp.video.removeEventListener("waiting", onWaiting)
+          dp.video.removeEventListener("playing", onPlaying)
+        }
       } catch {
-        if (!cancelled) setLoadState("error")
+        if (!cancelled) setPlayerPhase("error")
       }
     })()
 
     return () => {
       cancelled = true
+      removeVideoListeners?.()
       if (dpRef.current) {
         dpRef.current.destroy()
         dpRef.current = null
@@ -179,11 +230,11 @@ export function VideoPlayer({
     dp.danmaku.opacity(danmakuEnabled ? 1 : 0)
   }, [danmakuEnabled])
 
-  if (loadState === "error") {
+  if (phase === "error") {
     return (
       <PlayerError
         onRetry={() => {
-          setLoadState("loading")
+          setPhase("importing")
           setRetryKey((k) => k + 1)
         }}
       />
@@ -197,26 +248,14 @@ export function VideoPlayer({
         className,
       )}
     >
-      {loadState === "loading" && (
-        <div
-          className="absolute inset-0 z-10 pointer-events-none"
-          aria-hidden
-        >
-          {poster ? (
-            <Image
-              src={poster}
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 1280px) 1200px, 100vw"
-              className="object-cover"
-            />
-          ) : null}
-          <div className="absolute inset-0 bg-black/50 animate-pulse" />
-        </div>
-      )}
+      {phase !== "ready" ? (
+        <PlayerLoadingOverlay
+          variant="overlay"
+          poster={poster}
+          message={PHASE_MESSAGE[phase]}
+        />
+      ) : null}
 
-      {/* DPlayer 容器保持可见且占满 16:9，避免控制栏在 opacity:0 或高度为 0 时错位 */}
       <div ref={containerRef} className="h-full w-full" />
     </div>
   )
