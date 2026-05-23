@@ -21,8 +21,8 @@ Use the following frontend stack:
 - shadcn/ui
 - lucide-react
 - Embla Carousel
-- Video.js for the first version of the video player
-- hls.js only when direct HLS handling is needed
+- DPlayer for the MVP video player (MP4 + HLS + built-in danmaku UI)
+- hls.js only when direct HLS handling is needed outside DPlayer
 - TanStack Query for client-side server state
 - Zustand for local UI state
 - React Hook Form for forms
@@ -493,7 +493,7 @@ Avatar: aspect-square
 
 ## Player Rules
 
-The first version should use Video.js.
+The MVP player uses **DPlayer** (`dplayer`). Do not replace it with Video.js or a from-scratch custom player unless explicitly requested.
 
 The player must be isolated inside:
 
@@ -507,26 +507,37 @@ Recommended files:
 src/features/player/components/video-player.tsx
 src/features/player/components/player-skeleton.tsx
 src/features/player/components/player-error.tsx
+src/features/player/components/danmaku-input.tsx
+src/features/player/dplayer-overrides.css
 src/features/player/hooks/use-player-progress.ts
-src/features/player/hooks/use-player-hotkeys.ts
 src/features/player/stores/player-store.ts
 src/features/player/types.ts
 ```
 
+### DPlayer integration rules
+
+- Import DPlayer only on the client: `await import("dplayer")` inside `useEffect`, or wrap the player with `next/dynamic(..., { ssr: false })` from the watch page. Never use a top-level `import DPlayer from "dplayer"` in modules that can be evaluated during SSR (DPlayer references `self` and will crash).
+- Load `dplayer-overrides.css` next to the player component to fix Tailwind preflight conflicts with DPlayer control-bar SVGs.
+- Map episode `playType` to DPlayer video type: `'hls'` for HLS URLs, `'normal'` for MP4.
+- Keep the player container at `aspect-video` while loading; use a poster overlay for loading state, not `opacity: 0` on the DPlayer root (that breaks control-bar layout).
+
 The video player should support:
 
 - MP4 playback
-- HLS playback
+- HLS playback (via DPlayer `type: 'hls'`)
 - poster image
 - play / pause
 - progress
-- volume
+- volume / mute (sync with `player-store`)
 - fullscreen
-- playback error state
-- episode switching
+- playback error state and retry
+- episode switching (remount or re-init on `episode.id` / `playUrl` change)
 - progress reporting callback
+- MVP danmaku (DPlayer danmaku API + optional preset pool from watch page props)
 
-Do not build a custom full video player from scratch in the MVP.
+Do not build a custom full video player UI from scratch in the MVP.
+
+Do not add Video.js unless explicitly migrating away from DPlayer.
 
 Do not implement DRM, payment restrictions, or production anti-hotlinking unless explicitly requested.
 
