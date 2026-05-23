@@ -2,8 +2,10 @@
 
 import Link from "next/link"
 import { Search } from "lucide-react"
+import { useLoginDialogStore } from "@/features/user/stores/login-dialog-store"
 
 export function WatchHeader() {
+  const openLogin = useLoginDialogStore((s) => s.open)
   return (
     <header className="sticky top-0 w-full z-50 bg-[rgba(18,18,18,0.85)] backdrop-blur-[20px] px-6 py-3 border-b border-white/5 shadow-md flex items-center justify-between">
       {/* Left: Logo + Nav */}
@@ -68,7 +70,11 @@ export function WatchHeader() {
           <span className="text-[10px] leading-none opacity-80">客户端</span>
         </button>
 
-        <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-colors border border-white/10 ml-2">
+        <button
+          type="button"
+          onClick={openLogin}
+          className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-colors border border-white/10 ml-2"
+        >
           <div className="w-6 h-6 rounded-full bg-gray-500 overflow-hidden flex items-center justify-center shrink-0 border border-white/20">
             <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
               <path clipRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" fillRule="evenodd" />

@@ -3,6 +3,8 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
+import { SITE_SIDEBAR_WIDTH_CLASS } from "@/components/layout/layout-constants"
+import { HERO_LEFT_EDGE_GRADIENT } from "@/components/layout/layout-gradients"
 import { FollowSectionList } from "@/components/common/follow-section-list"
 import { PlayButton } from "@/components/common/play-button"
 import { mockFollowSections } from "@/mocks/home"
@@ -83,19 +85,26 @@ export default function HomePage() {
       {/* ========== Hero 背景层：从页面最顶部开始，透到搜索栏后方显示 ========== */}
       <div
         data-header-transparent-until
-        className="absolute inset-x-0 top-0 z-0 h-[80vh] min-h-[620px]"
+        className={cn(
+          "fixed top-0 right-0 z-[1] h-[80vh] min-h-[620px]",
+          "left-0",
+          SITE_SIDEBAR_WIDTH_CLASS.lgLeft,
+        )}
       >
         <Image
           src="/images/stitch-home/hero-bg.png"
           alt="我们的爸爸2 首页背景"
           fill
           priority
-          sizes="(min-width: 1024px) calc(100vw - 224px), 100vw"
+          sizes="(min-width: 1024px) calc(100vw - 9.333rem), 100vw"
           className="object-cover object-[center_38%]"
         />
 
-        {/* 左侧深色渐变：从导航栏下方柔和显现，避免顶栏像独立实色块。 */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,15,19,1)_0%,rgba(15,15,19,0.82)_30%,rgba(15,15,19,0)_100%)] [mask-image:linear-gradient(to_bottom,transparent_0,transparent_4rem,black_10rem)]" />
+        {/* 右侧大图左缘：左深右浅 */}
+        <div
+          className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0,transparent_4rem,black_10rem)]"
+          style={{ backgroundImage: HERO_LEFT_EDGE_GRADIENT }}
+        />
 
         {/* 底部渐隐：让 Hero 背景自然过渡到“猜你在追”内容区。 */}
         <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0f0f13] to-transparent" />

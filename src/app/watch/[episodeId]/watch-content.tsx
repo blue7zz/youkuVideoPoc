@@ -1,16 +1,20 @@
 "use client"
 
-import { useMemo } from "react"
 import dynamic from "next/dynamic"
+import { useMemo } from "react"
+import { PlayerSkeleton } from "@/features/player/components/player-skeleton"
 import { usePlayerProgress } from "@/features/player/hooks/use-player-progress"
 import type { Episode } from "@/features/watch/types"
 import type { DanmakuItem } from "@/mocks/watch"
 
 const VideoPlayer = dynamic(
-  () => import("@/features/player/components/video-player").then((mod) => ({ default: mod.VideoPlayer })),
+  () =>
+    import("@/features/player/components/video-player").then((mod) => ({
+      default: mod.VideoPlayer,
+    })),
   {
     ssr: false,
-    loading: () => <div className="aspect-video w-full bg-black rounded-lg" />,
+    loading: () => <PlayerSkeleton className="h-full w-full rounded-none" />,
   },
 )
 

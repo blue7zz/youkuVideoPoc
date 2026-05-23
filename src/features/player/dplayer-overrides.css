@@ -1,0 +1,50 @@
+/**
+ * DPlayer 在 Tailwind preflight 下的布局与图标修复。
+ * DPlayer 依赖 content-box；preflight 的 svg display:block + 无尺寸父级会导致控制栏图标塌陷为 0。
+ */
+.dplayer,
+.dplayer * {
+  box-sizing: content-box;
+}
+
+.dplayer {
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+}
+
+.dplayer-controller .dplayer-icon {
+  display: inline-block;
+  height: 100%;
+}
+
+/* 抵消 Tailwind preflight 对播放器 SVG 的影响 */
+.dplayer svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.dplayer svg path,
+.dplayer svg circle {
+  fill: #fff;
+}
+
+/* 为图标内容区固定尺寸，避免 100% 高度塌陷 */
+.dplayer-controller .dplayer-icons .dplayer-icon .dplayer-icon-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+.dplayer-controller .dplayer-icons .dplayer-icon .dplayer-icon-content svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 控制栏文字/图标颜色（音量、弹幕、设置、全屏） */
+.dplayer-controller .dplayer-icons .dplayer-time,
+.dplayer-controller .dplayer-icons .dplayer-icon.dplayer-quality-icon {
+  color: #eee;
+}

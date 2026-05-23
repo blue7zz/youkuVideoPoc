@@ -97,6 +97,7 @@ export function ThumbnailStrip({ items, className }: ThumbnailStripProps) {
                   src={item.coverUrl}
                   alt={item.title}
                   fill
+                  sizes="220px"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                   containerClassName="h-full w-full"
                 />

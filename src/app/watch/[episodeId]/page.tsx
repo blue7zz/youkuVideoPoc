@@ -14,10 +14,19 @@ export default async function WatchPage({
   const data = await getWatchPageData(episodeId)
 
   return (
+    <>
+      {data.video.coverUrl ? (
+        <link
+          rel="preload"
+          as="image"
+          href={data.video.coverUrl}
+          fetchPriority="high"
+        />
+      ) : null}
     <div className="flex max-w-[1920px] mx-auto px-4 py-6 gap-6">
       {/* ======== 左侧：播放器 + 筛选栏 + 推荐网格 ======== */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="aspect-video w-full rounded-lg overflow-hidden bg-black shadow-2xl">
+        <div className="shadow-2xl">
           <WatchContent
             episode={data.currentEpisode}
             episodes={data.episodes}
@@ -43,5 +52,6 @@ export default async function WatchPage({
         />
       </aside>
     </div>
+    </>
   )
 }

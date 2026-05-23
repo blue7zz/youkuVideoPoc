@@ -1,6 +1,17 @@
-export function PlayerSkeleton() {
+import { cn } from "@/lib/utils/cn"
+
+type PlayerSkeletonProps = {
+  className?: string
+}
+
+export function PlayerSkeleton({ className }: PlayerSkeletonProps) {
   return (
-    <div className="relative aspect-video w-full bg-black animate-pulse rounded-lg overflow-hidden">
+    <div
+      className={cn(
+        "relative aspect-video w-full bg-black animate-pulse rounded-lg overflow-hidden",
+        className,
+      )}
+    >
       <div className="absolute inset-0 flex items-center justify-center">
         {/* 中央播放按钮占位 */}
         <div className="h-16 w-16 rounded-full bg-white/10" />

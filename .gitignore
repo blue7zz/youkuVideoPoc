@@ -20,6 +20,9 @@
 # production
 /build
 
+# cursor (may contain MCP API keys)
+.cursor/mcp.json
+
 # misc
 .DS_Store
 *.pem

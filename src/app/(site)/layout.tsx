@@ -19,7 +19,9 @@
  * 切换路由时侧边栏保持不动（Next.js 布局持久化），右侧内容区域随路由更新。
  */
 import { SiteHeader } from "@/components/layout/site-header"
+import { SITE_SIDEBAR_WIDTH_CLASS } from "@/components/layout/layout-constants"
 import { SiteSidebarWrapper } from "@/components/layout/site-sidebar-wrapper"
+import { cn } from "@/lib/utils/cn"
 
 export default function SiteLayout({
   children,
@@ -33,11 +35,13 @@ export default function SiteLayout({
 
       {/*
        * 页面主内容区：
-       * - 大屏时为固定侧边栏预留 224px 左侧空间，对齐 Stitch 生成稿中的 ml-56。
+       * - 大屏时为固定侧边栏预留空间（9.333rem，原 w-56 的 2/3）。
        * - 小屏隐藏侧边栏，内容自然占满宽度，保证首页仍然可访问。
        * - 背景色沿用 Stitch 的深色沉浸式底色，避免页面切换时出现白底闪烁。
        */}
-      <main className="min-w-0 pt-20 lg:pl-56">{children}</main>
+      <main className={cn("min-w-0 pt-20", SITE_SIDEBAR_WIDTH_CLASS.lgPl)}>
+        {children}
+      </main>
     </div>
   )
 }

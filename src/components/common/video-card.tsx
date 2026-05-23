@@ -38,6 +38,7 @@ function VideoCardPoster({ item, badgePosition = "right" }: { item: VideoCardIte
           src={item.coverUrl}
           alt={item.title}
           fill
+          sizes="(min-width: 1280px) 200px, (min-width: 768px) 25vw, 45vw"
           className="object-cover transition-transform duration-300 group-hover/card:scale-105"
           containerClassName="h-full w-full"
         />
