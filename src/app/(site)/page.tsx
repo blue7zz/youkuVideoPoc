@@ -3,7 +3,6 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
-import { SITE_SIDEBAR_WIDTH_CLASS } from "@/components/layout/layout-constants"
 import { HERO_LEFT_EDGE_GRADIENT } from "@/components/layout/layout-gradients"
 import { FollowSectionList } from "@/components/common/follow-section-list"
 import { PlayButton } from "@/components/common/play-button"
@@ -81,83 +80,74 @@ const heroThumbs: HeroThumb[] = [
  */
 export default function HomePage() {
   return (
-    <div className="relative -mt-20 min-h-screen overflow-x-hidden bg-[#0f0f13] text-gray-100">
-      {/* ========== Hero 背景层：从页面最顶部开始，透到搜索栏后方显示 ========== */}
-      <div
-        data-header-transparent-until
-        className={cn(
-          "fixed top-0 right-0 z-[1] h-[80vh] min-h-[620px]",
-          "left-0",
-          SITE_SIDEBAR_WIDTH_CLASS.lgLeft,
-        )}
-      >
-        <Image
-          src="/images/stitch-home/hero-bg.png"
-          alt="我们的爸爸2 首页背景"
-          fill
-          priority
-          sizes="(min-width: 1024px) calc(100vw - 9.333rem), 100vw"
-          className="object-cover object-[center_38%]"
-        />
+    <div className="relative -mt-20 overflow-x-hidden bg-[#0f0f13] text-gray-100">
+      {/* Hero 区：高度由标题 + 缩略图横排撑开，背景随页面滚动 */}
+      <section data-header-transparent-until className="relative">
+        {/* 背景层：absolute 贴合本 section，底边对齐缩略图行下沿 */}
+        <div className="absolute inset-0 z-[1] overflow-hidden">
+          <Image
+            src="/images/stitch-home/hero-bg.png"
+            alt="我们的爸爸2 首页背景"
+            fill
+            priority
+            sizes="(min-width: 1024px) calc(100vw - 9.333rem), 100vw"
+            className="object-cover object-[center_38%]"
+          />
 
-        {/* 右侧大图左缘：左深右浅 */}
-        <div
-          className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0,transparent_4rem,black_10rem)]"
-          style={{ backgroundImage: HERO_LEFT_EDGE_GRADIENT }}
-        />
+          <div
+            className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0,transparent_4rem,black_10rem)]"
+            style={{ backgroundImage: HERO_LEFT_EDGE_GRADIENT }}
+          />
 
-        {/* 底部渐隐：让 Hero 背景自然过渡到“猜你在追”内容区。 */}
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0f0f13] to-transparent" />
-      </div>
-
-      {/* ========== 首屏内容层：为透明搜索栏预留空间，内容从栏下方开始 ========== */}
-      <div className="relative z-10 flex min-h-screen flex-col justify-center px-6 pb-10 pt-28 md:px-12 md:pb-20">
-        <section className="max-w-2xl">
-          {/* 主标题：避免负字距，使用高字重和大字号还原设计稿中的视觉重量。 */}
-          <h1 className="mb-6 flex items-center text-6xl font-black leading-none text-white drop-shadow-2xl md:text-8xl">
-            我们的爸爸<span className="ml-2 text-[#ff6a00]">2</span>
-          </h1>
-
-          {/* 信息角标：VIP、类型、更新状态按同一行展示。 */}
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <Badge tone="gold">VIP</Badge>
-            <Badge tone="glass">综艺</Badge>
-            <Badge tone="glass">更新至05-19期</Badge>
-          </div>
-
-          {/* 简介文案：控制宽度与行高，使其在大屏和普通桌面上都接近 Stitch 位置。 */}
-          <p className="mb-8 max-w-lg text-sm leading-relaxed text-gray-300 drop-shadow-md">
-            浙江卫视观察类真人秀，以“爸气回归”为主题，探讨育儿责任、亲子沟通与家庭关系相关议题。
-          </p>
-
-          <div className="flex items-center gap-4">
-            {/* 播放按钮：半透明玻璃态 + 白色描边，复刻生成稿的主行动入口。 */}
-            <PlayButton href="/watch/ep1" />
-
-            {/* 静音按钮：设计稿位于主视觉右侧，桌面端绝对定位到内容区右边缘。 */}
-            <button
-              type="button"
-              aria-label="静音"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/60 md:absolute md:right-12"
-            >
-              <VolumeX className="h-5 w-5" />
-            </button>
-          </div>
-        </section>
-
-        {/* ========== Hero 缩略图横排：5 张 16:9 卡片，支持横向滚动 ========== */}
-        <div className="z-30 mt-4 pb-4">
-          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {heroThumbs.map((item) => (
-              <HeroThumbnail key={item.title} item={item} />
-            ))}
-          </div>
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0f0f13] to-transparent" />
         </div>
 
-        {/* ========== 追剧分组列表：多组横向滚动，支持无限滚动分页 ========== */}
+        {/* 首屏内容：为透明顶栏预留空间 */}
+        <div className="relative z-10 px-6 pb-6 pt-28 md:px-12 md:pb-8">
+          <div className="max-w-2xl">
+            <h1 className="mb-6 flex items-center text-6xl font-black leading-none text-white drop-shadow-2xl md:text-8xl">
+              我们的爸爸<span className="ml-2 text-[#ff6a00]">2</span>
+            </h1>
+
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <Badge tone="gold">VIP</Badge>
+              <Badge tone="glass">综艺</Badge>
+              <Badge tone="glass">更新至05-19期</Badge>
+            </div>
+
+            <p className="mb-8 max-w-lg text-sm leading-relaxed text-gray-300 drop-shadow-md">
+              浙江卫视观察类真人秀，以“爸气回归”为主题，探讨育儿责任、亲子沟通与家庭关系相关议题。
+            </p>
+
+            <div className="relative flex items-center gap-4">
+              <PlayButton href="/watch/ep1" />
+
+              <button
+                type="button"
+                aria-label="静音"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/60 md:absolute md:right-0"
+              >
+                <VolumeX className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* 缩略图横排（巨雨云间 / 神印王座等）— Hero 背景底边到此为止 */}
+          <div className="z-30 mt-4">
+            <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {heroThumbs.map((item) => (
+                <HeroThumbnail key={item.title} item={item} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 猜你在追及下方分组：纯色底，不在 Hero 背景范围内 */}
+      <div className="relative z-10 bg-[#0f0f13] px-6 md:px-12">
         <FollowSectionList
           initialSections={mockFollowSections}
-          className="mb-12 mt-2"
+          className="mb-12 pt-2"
         />
       </div>
     </div>

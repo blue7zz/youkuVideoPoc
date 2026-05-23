@@ -85,7 +85,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
         </Link>
 
         <div className="hidden items-center gap-4 md:flex">
-          <HeaderTool icon={SlidersHorizontal} label="筛选" />
+          <HeaderTool href="/filter" icon={SlidersHorizontal} label="筛选" />
           <HeaderTool href="/history" icon={Clock} label="历史" />
           <HeaderTool icon={Monitor} label="客户端" />
         </div>

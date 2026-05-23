@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
   videoDetail: (id: string) => `/videos/${id}`,
   watch: (episodeId: string) => `/episodes/${episodeId}/watch`,
   search: "/search",
+  filterVideos: "/videos/filter",
   login: "/auth/login",
   me: "/me",
   history: "/me/history",
