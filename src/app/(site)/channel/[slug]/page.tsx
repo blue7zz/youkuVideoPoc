@@ -2,6 +2,8 @@ import { notFound } from "next/navigation"
 import { getChannelPageData } from "@/features/channel/api/get-channel-page-data"
 import { VideoGrid } from "@/components/common/video-grid"
 import { SectionHeader } from "@/components/common/section-header"
+import { getShortDramaFeed } from "@/features/short-drama/api/get-short-drama-feed"
+import { ShortDramaPage } from "@/features/short-drama/components/short-drama-page"
 
 export default async function ChannelPage({
   params,
@@ -9,6 +11,12 @@ export default async function ChannelPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+
+  if (slug === "short-drama") {
+    const feed = await getShortDramaFeed()
+    return <ShortDramaPage data={feed} />
+  }
+
   const data = await getChannelPageData(slug)
 
   if (!data) {
